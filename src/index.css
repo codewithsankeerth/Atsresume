@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --gradient-primary: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+  --gradient-dark: linear-gradient(135deg, #0c4a6e 0%, #064e3b 100%);
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/85 backdrop-blur-xl border border-white/60 shadow-xl shadow-sky-900/5 rounded-2xl;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-sky-500 via-fuchsia-500 to-amber-500 bg-clip-text text-transparent;
+  }
+
+  .gradient-bg {
+    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+    background-size: 200% 200%;
+    animation: gradient 8s ease infinite;
+  }
+
+  .animated-border {
+    position: relative;
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+    border-radius: 1rem;
+  }
+
+  .animated-border::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #0ea5e9, #10b981, #0ea5e9);
+    background-size: 300% 300%;
+    animation: gradient 4s ease infinite;
+    z-index: -1;
+  }
+
+  .score-ring {
+    transform: rotate(-90deg);
+  }
+
+  .score-ring-progress {
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    transition: stroke-dashoffset 1.5s ease-out;
+  }
+
+  .upload-zone {
+    @apply relative overflow-hidden border-2 border-dashed border-gray-300 rounded-2xl transition-all duration-300;
+  }
+
+  .upload-zone:hover {
+    @apply border-primary-400 bg-primary-50;
+  }
+
+  .upload-zone.dragging {
+    @apply border-primary-500 bg-primary-100 scale-[1.02];
+  }
+
+  .skill-tag {
+    @apply px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200;
+  }
+
+  .skill-tag:hover {
+    @apply scale-105 shadow-md;
+  }
+
+  .confetti-chip {
+    @apply px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border;
+  }
+
+  .confetti-chip:nth-child(4n + 1) {
+    @apply bg-rose-100 text-rose-700 border-rose-200;
+  }
+
+  .confetti-chip:nth-child(4n + 2) {
+    @apply bg-amber-100 text-amber-700 border-amber-200;
+  }
+
+  .confetti-chip:nth-child(4n + 3) {
+    @apply bg-sky-100 text-sky-700 border-sky-200;
+  }
+
+  .confetti-chip:nth-child(4n + 4) {
+    @apply bg-emerald-100 text-emerald-700 border-emerald-200;
+  }
+
+  .confetti-chip:hover {
+    @apply scale-105 shadow-md;
+  }
+
+  .pulse-ring {
+    animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.95);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(0.95);
+      opacity: 1;
+    }
+  }
+
+  .scanning-line {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #0ea5e9, transparent);
+    animation: scan 2s ease-in-out infinite;
+  }
+
+  .floating-particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(14, 165, 233, 0.3);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .progress-bar {
+    @apply h-2 rounded-full overflow-hidden bg-gray-200;
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full transition-all duration-1000 ease-out;
+  }
+}
+
+@keyframes float-particle {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(20px);
+    opacity: 0;
+  }
+}
+
+.animate-float-particle {
+  animation: float-particle 10s ease-in-out infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6, #ec4899, #f59e0b);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #0284c7, #059669);
+}
