@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Upload, FileText, X, Check, Image as ImageIcon, AlertCircle } from 'lucide-react';
 import type { AnalysisStatus } from '../types';
 import { isImageFile, isPdfFile } from '../utils/fileParsing';
@@ -8,12 +8,17 @@ interface ResumeUploaderProps {
   onFileSelect: (file: File) => void;
   fileName?: string;
   fileType?: 'pdf' | 'image';
+  rejectionReason?: string;
 }
 
-export function ResumeUploader({ status, onFileSelect, fileName, fileType }: ResumeUploaderProps) {
+export function ResumeUploader({ status, onFileSelect, fileName, fileType, rejectionReason }: ResumeUploaderProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (rejectionReason) setRejected(rejectionReason);
+  }, [rejectionReason]);
 
   const acceptFile = useCallback(
     (file: File) => {
@@ -184,10 +189,10 @@ export function ResumeUploader({ status, onFileSelect, fileName, fileType }: Res
               <X className="w-8 h-8 text-red-500" />
             </div>
             <h3 className="text-xl font-semibold text-red-600 mb-2">
-              Analysis Failed
+              {rejected ? 'Not a Resume' : 'Analysis Failed'}
             </h3>
             <p className="text-gray-500">
-              Please try uploading your resume again
+              {rejected ?? 'Please try uploading your resume again'}
             </p>
           </div>
         )}

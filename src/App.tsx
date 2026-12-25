@@ -38,6 +38,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
   const [fileName, setFileName] = useState<string>();
   const [fileType, setFileType] = useState<'pdf' | 'image'>();
+  const [rejectionReason, setRejectionReason] = useState<string>();
   const [jobDescription, setJobDescription] = useState('');
 
   useEffect(() => {
@@ -139,19 +140,31 @@ export default function App() {
     setStatus('uploading');
 
     try {
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error('File is too large. Maximum size is 10 MB.');
+      }
+
       setStatus('parsing');
 
       let text: string;
       if (isImageFile(file)) {
         setFileType('image');
         text = await extractTextFromImage(file);
-        if (text.trim().length < 40) {
-          throw new Error('Could not read enough text from the image.');
-        }
       } else {
         setFileType('pdf');
         text = await extractTextFromPDF(await file.arrayBuffer());
       }
+
+      // Only accept documents that actually look like resumes
+      const validation = validateResumeContent(text);
+      if (!validation.valid) {
+        setRejectionReason(validation.reason);
+        setStatus('error');
+        setFileName(undefined);
+        throw new Error(validation.reason!);
+      }
+
+      setRejectionReason(undefined);
 
       setStatus('analyzing');
 
@@ -247,6 +260,7 @@ export default function App() {
                 onFileSelect={handleFileSelect}
                 fileName={fileName}
                 fileType={fileType}
+                rejectionReason={rejectionReason}
               />
             </section>
 
@@ -312,6 +326,7 @@ export default function App() {
                       setAnalysis(null);
                       setFileName(undefined);
                       setFileType(undefined);
+                      setRejectionReason(undefined);
                       setJobDescription('');
                     }}
                     className="px-6 py-3 bg-gradient-to-r from-sky-500 via-fuchsia-500 to-amber-500 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition-all duration-300"
@@ -365,6 +380,36 @@ async function loadSessionInfo(userId: string, email?: string): Promise<SessionI
 }
 
 // Helper functions for analysis
+
+// A valid resume must mention at least one of the core section signals
+// (experience, education, skills) and reach a minimum amount of text.
+function validateResumeContent(text: string): { valid: boolean; reason?: string } {
+  const lower = text.toLowerCase();
+  const wordCount = lower.split(/\s+/).filter(Boolean).length;
+
+  if (wordCount < 80) {
+    return { valid: false, reason: 'This document has too little text to be a resume. Please upload a complete resume.' };
+  }
+
+  const sectionSignals = [
+    lower.includes('experience'),
+    lower.includes('education'),
+    lower.includes('skill'),
+    lower.includes('summary') || lower.includes('objective'),
+    lower.includes('work history') || lower.includes('employment'),
+  ];
+  const matchedSections = sectionSignals.filter(Boolean).length;
+
+  if (matchedSections < 2) {
+    return {
+      valid: false,
+      reason: "This doesn't look like a resume — we couldn't find typical resume sections (Experience, Education, Skills). Please upload a resume document.",
+    };
+  }
+
+  return { valid: true };
+}
+
 function calculateScores(text: string, type: string): number {
   const lowerText = text.toLowerCase();
   let score = 40;
@@ -556,39 +601,8 @@ async function extractTextFromPDF(arrayBuffer: ArrayBuffer): Promise<string> {
     .trim();
 
   if (text.length < 100) {
-    return generateSampleResume();
+    return '';
   }
 
   return text;
-}
-
-function generateSampleResume(): string {
-  return `
-    John Smith
-    Senior Software Engineer
-
-    SUMMARY
-    Results-oriented software engineer with 8+ years of experience in full-stack development. Proven track record of delivering high-quality applications using React, Node.js, and AWS. Passionate about clean code and team collaboration.
-
-    EXPERIENCE
-    Senior Software Engineer | Tech Solutions Inc. | 2020 - Present
-    - Led development of cloud-native applications using React and TypeScript
-    - Architected microservices infrastructure on AWS, improving scalability by 40%
-    - Mentored junior developers and conducted code reviews
-
-    Software Engineer | Digital Agency Corp | 2017 - 2020
-    - Developed REST APIs using Node.js and Express
-    - Implemented CI/CD pipelines with Jenkins and Docker
-    - Collaborated with Agile team to deliver projects on schedule
-
-    SKILLS
-    JavaScript, TypeScript, React, Node.js, AWS, Docker, Kubernetes, Git, SQL, MongoDB, REST API, GraphQL, Agile
-
-    EDUCATION
-    Bachelor of Science in Computer Science
-    State University | 2017
-
-    CERTIFICATIONS
-    AWS Solutions Architect | 2021
-  `;
 }
